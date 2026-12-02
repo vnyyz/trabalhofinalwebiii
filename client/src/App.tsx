@@ -15,8 +15,7 @@ import {
   RefreshCw,
   ShieldCheck,
   Sparkles,
-  TrendingUp,
-  X
+  TrendingUp
 } from "lucide-react";
 
 type Currency = {
@@ -86,7 +85,7 @@ function App() {
   const [days, setDays] = useState(30);
   const [user, setUser] = useState<User | null>(null);
   const [googleEnabled, setGoogleEnabled] = useState(false);
-  const [authOpen, setAuthOpen] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState("");
@@ -98,6 +97,7 @@ function App() {
 
   const loadQuotes = useCallback(async () => {
     setError("");
+    setLoading(true);
     try {
       const data = await request<QuoteResponse>(`/api/rates?base=${base}&symbols=${defaultSymbols}`);
       setQuotes(data);
@@ -124,12 +124,20 @@ function App() {
   }, [base, target, days]);
 
   useEffect(() => {
+    if (!authChecked || !user) {
+      setLoading(false);
+      return;
+    }
     void loadQuotes();
-  }, [loadQuotes]);
+  }, [authChecked, user, loadQuotes]);
 
   useEffect(() => {
+    if (!authChecked || !user) {
+      setHistoryLoading(false);
+      return;
+    }
     void loadHistory();
-  }, [loadHistory]);
+  }, [authChecked, user, loadHistory]);
 
   useEffect(() => {
     void Promise.all([
@@ -140,7 +148,8 @@ function App() {
         setUser(session.user);
         setGoogleEnabled(config.googleEnabled);
       })
-      .catch(() => setNotice("Não foi possível verificar o status do login."));
+      .catch(() => setNotice("Não foi possível verificar o status do login."))
+      .finally(() => setAuthChecked(true));
 
     const params = new URLSearchParams(window.location.search);
     const loginStatus = params.get("login");
@@ -205,7 +214,6 @@ function App() {
         body: JSON.stringify(body)
       });
       setUser(result.user);
-      setAuthOpen(false);
       setNotice(`Bem-vindo${authMode === "register" ? "" : " de volta"}, ${result.user.name.split(" ")[0]}!`);
     } catch (authFailure) {
       setAuthError(authFailure instanceof Error ? authFailure.message : "Não foi possível autenticar.");
@@ -219,8 +227,18 @@ function App() {
     [base, quotes]
   );
 
+  if (!authChecked) {
+    return (
+      <main className="auth-loading">
+        <LoaderCircle size={22} className="spin" />
+        <span>Verificando sua sessão...</span>
+      </main>
+    );
+  }
+
   return (
     <main className="app-shell">
+      {user && <>
       <header className="topbar">
         <a className="brand" href="#" aria-label="Câmbio Claro, início">
           <span className="brand-mark"><Landmark size={21} strokeWidth={2.2} /></span>
@@ -244,7 +262,7 @@ function App() {
           ) : (
             <button
               className="login-button"
-              onClick={() => { setAuthMode("login"); setAuthError(""); setAuthOpen(true); }}
+              onClick={() => { setAuthMode("login"); setAuthError(""); }}
               type="button"
               title="Entrar ou criar uma conta"
             >
@@ -441,17 +459,16 @@ function App() {
         <a href="/api-docs" target="_blank" rel="noreferrer">Documentação da API <ExternalLink size={13} /></a>
         <span className="footer-credit">Cotações de referência. Não representam oferta de investimento.</span>
       </footer>
+      </>}
 
-      {authOpen && (
-        <div className="auth-overlay" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setAuthOpen(false);
-        }}>
+      {!user && (
+        <div className="auth-overlay">
           <section className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-            <button className="auth-close" type="button" onClick={() => setAuthOpen(false)} aria-label="Fechar"><X size={18} /></button>
             <span className="auth-brand-mark"><Landmark size={21} /></span>
             <div className="eyebrow muted-eyebrow">SUA CONTA CÂMBIO CLARO</div>
             <h2 id="auth-title">{authMode === "register" ? "Crie sua conta." : "Que bom ter você de volta."}</h2>
             <p className="auth-subtitle">Acesse com seu e-mail ou continue com o Google.</p>
+            {notice && <p className="auth-error" role="status">{notice}</p>}
             <div className="auth-tabs" role="tablist" aria-label="Ação da conta">
               <button type="button" role="tab" aria-selected={authMode === "login"} className={authMode === "login" ? "auth-tab-active" : ""} onClick={() => { setAuthMode("login"); setAuthError(""); }}>Entrar</button>
               <button type="button" role="tab" aria-selected={authMode === "register"} className={authMode === "register" ? "auth-tab-active" : ""} onClick={() => { setAuthMode("register"); setAuthError(""); }}>Criar conta</button>

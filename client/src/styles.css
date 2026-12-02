@@ -237,6 +237,7 @@ h1, h2, h3, p { margin-top: 0; }
   .notice, .error-banner { margin-left: 20px; margin-right: 20px; }
 }
 .auth-overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 18px; background: #1b3029a8; backdrop-filter: blur(4px); }
+.auth-loading { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 10px; color: #627068; font: 500 14px Manrope, sans-serif; }
 .auth-dialog { width: min(100%, 410px); position: relative; padding: 28px 30px 22px; border: 1px solid #e8eeea; border-radius: 14px; background: #fff; box-shadow: 0 24px 80px #10281f40; animation: auth-appear .2s ease-out; }
 .auth-close { position: absolute; top: 14px; right: 14px; width: 31px; height: 31px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #f5f7f6; color: #78857e; cursor: pointer; }
 .auth-close:hover { background: #edf4ef; color: #347b62; }

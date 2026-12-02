@@ -69,6 +69,7 @@ export const openapi = {
               }
             }
           },
+          401: { description: "É necessário autenticar-se para consultar as cotações" },
           400: { description: "Moeda inválida ou não suportada" },
           502: { description: "Provedor de cotações indisponível" }
         }
@@ -122,6 +123,7 @@ export const openapi = {
               }
             }
           },
+          401: { description: "É necessário autenticar-se para consultar as cotações" },
           400: { description: "Parâmetros inválidos" },
           502: { description: "Provedor de cotações indisponível" }
         }

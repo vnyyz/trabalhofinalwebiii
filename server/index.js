@@ -302,6 +302,11 @@ function isSupportedCurrency(code) {
   return typeof code === "string" && supportedCurrencies.has(code.toUpperCase());
 }
 
+function requireAuthentication(req, res, next) {
+  if (req.isAuthenticated()) return next();
+  return res.status(401).json({ error: "Faça login para acessar as cotações." });
+}
+
 async function fetchFrankfurter(path) {
   let response;
   try {
@@ -321,7 +326,7 @@ async function fetchFrankfurter(path) {
   return response.json();
 }
 
-app.get("/api/rates", async (req, res, next) => {
+app.get("/api/rates", requireAuthentication, async (req, res, next) => {
   const base = String(req.query.base || "USD").toUpperCase();
   const symbols = String(req.query.symbols || "BRL,EUR,GBP,JPY,CAD,AUD")
     .split(",")
@@ -347,7 +352,7 @@ app.get("/api/rates", async (req, res, next) => {
   }
 });
 
-app.get("/api/rates/history", async (req, res, next) => {
+app.get("/api/rates/history", requireAuthentication, async (req, res, next) => {
   const base = String(req.query.base || "").toUpperCase();
   const target = String(req.query.target || "").toUpperCase();
   const days = Number(req.query.days || 30);

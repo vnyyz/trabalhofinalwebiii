@@ -60,6 +60,8 @@ Aplicação web de cotações monetárias com React, TypeScript e Vite no fronte
 
 O login com e-mail/senha e as cotações funcionam sem credenciais Google. O login Google fica indisponível até que o OAuth seja configurado.
 
+É necessário entrar ou criar uma conta para acessar o painel e consultar as cotações. As rotas de cotações da API também exigem uma sessão autenticada.
+
 Senhas são armazenadas com hash bcrypt, sessões são persistidas no MySQL e as rotas de cadastro/login têm limites de tentativas. Em produção, configure `SESSION_SECRET` com um segredo aleatório forte, HTTPS e `MYSQL_SSL=true` quando exigido pelo provedor.
 
 ## Rotas da API
